@@ -1,5 +1,6 @@
 package com.study.studycommunity.application.domain;
 
+import com.study.studycommunity.application.exception.InvalidApplicationStatusException;
 import com.study.studycommunity.member.domain.Member;
 import com.study.studycommunity.study.domain.Study;
 import jakarta.persistence.*;
@@ -106,6 +107,28 @@ public class Application {
     ){
 
         return new Application(member, study, message);
+    }
+
+    // 신청 승인
+    public void approve(){
+        changeStatus(ApplicationStatus.APPROVED);
+    }
+
+    // 신청 거절
+    public void reject(){
+        changeStatus(ApplicationStatus.REJECTED);
+    }
+
+    // 신청 상태 변경
+    private void changeStatus(ApplicationStatus nextStatus){
+
+        if(this.status != ApplicationStatus.PENDING){
+            throw new InvalidApplicationStatusException(
+                    "대기 중인 참가 신청만 처리할 수 있습니다."
+            );
+        }
+
+        this.status = nextStatus;
     }
 
     private static void validate(
