@@ -1,9 +1,6 @@
 package com.study.studycommunity.global.exception;
 
-import com.study.studycommunity.application.exception.DuplicateApplicationException;
-import com.study.studycommunity.application.exception.InvalidApplicationQueryException;
-import com.study.studycommunity.application.exception.OwnStudyApplicationException;
-import com.study.studycommunity.application.exception.StudyNotOpenException;
+import com.study.studycommunity.application.exception.*;
 import com.study.studycommunity.member.exception.DuplicateMemberException;
 import com.study.studycommunity.member.exception.InvalidMemberPasswordException;
 import com.study.studycommunity.member.exception.MemberAccessDeniedException;
@@ -228,6 +225,47 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // 신청이 존재하지 않을 시 처리
+    @ExceptionHandler(ApplicationNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleApplicationNotFound(
+            ApplicationNotFoundException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "APPLICATION_NOT_FOUND",
+                exception.getMessage(),
+                null
+        );
+    }
+
+    // 이미 처리된 신청인 경우 처리
+    @ExceptionHandler(InvalidApplicationStatusException.class)
+    public ResponseEntity<ProblemDetail> handleInvalidApplicationStatus(
+            InvalidApplicationStatusException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                "INVALID_APPLICATION_STATUS",
+                exception.getMessage(),
+                null
+        );
+    }
+
+    // 모집 정원 초과된 경우 처리
+    @ExceptionHandler(StudyCapacityExceededException.class)
+    public ResponseEntity<ProblemDetail> handleStudyCapacityExceeded(
+            StudyCapacityExceededException exception
+    ) {
+
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                "STUDY_CAPACITY_EXCEEDED",
+                exception.getMessage(),
+                null
+        );
+    }
 
     // HTTP 응답 객체 생성하는 중복 로직
     private ResponseEntity<ProblemDetail> createErrorResponse(
