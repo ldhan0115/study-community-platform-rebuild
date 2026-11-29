@@ -1,6 +1,7 @@
 package com.study.studycommunity.application.domain;
 
 
+import com.study.studycommunity.application.exception.InvalidApplicationStatusException;
 import com.study.studycommunity.member.domain.Member;
 import com.study.studycommunity.study.domain.Study;
 import com.study.studycommunity.study.domain.StudyMethod;
@@ -152,5 +153,46 @@ class ApplicationTest {
         assertThat(application.getMessage()).hasSize(255);
         assertThat(application.getStatus())
                 .isEqualTo(ApplicationStatus.PENDING);
+    }
+
+    // PENDING 신청 취소 가능 테스트
+    @Test
+    void pendingApplicationCanBeCancelled(){
+
+        // given
+        Application application = Application.create(
+                applicant,
+                study,
+                "신청합니다."
+        );
+
+        //when
+        application.cancel();
+
+        //then
+        assertThat(application.getStatus())
+                .isEqualTo(ApplicationStatus.CANCELLED);
+    }
+
+    // REJECTED 신청 취소 불가능 테스트
+    @Test
+    void rejectedApplicationCannotBeCancelled(){
+
+        // given
+        Application application = Application.create(
+                applicant,
+                study,
+                "신청합니다."
+        );
+
+        //when
+        application.reject();
+
+        //then
+        assertThatThrownBy(application::cancel)
+                .isInstanceOf(InvalidApplicationStatusException.class);
+
+        assertThat(application.getStatus())
+            .isEqualTo(ApplicationStatus.REJECTED);
     }
 }
