@@ -124,13 +124,6 @@ public class StudyListControllerTest {
         entityManager.clear();
     }
 
-    @AfterEach
-    public void delete(){
-        jdbcTemplate.update("""
-                DELETE FROM study
-                """);
-    }
-
     // 로그인 없이 목록 조회 가능 테스트
     @Test
     void getsStudyListWithoutLogin() throws Exception {
