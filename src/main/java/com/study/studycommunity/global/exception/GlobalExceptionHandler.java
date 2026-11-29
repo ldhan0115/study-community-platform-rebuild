@@ -267,6 +267,20 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // 다른 회원이 참가 신청을 취소할 시 처리
+    @ExceptionHandler(ApplicationAccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleApplicationAccessDenied(
+            ApplicationAccessDeniedException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.FORBIDDEN,
+                "APPLICATION_ACCESS_DENIED",
+                exception.getMessage(),
+                null
+        );
+    }
+
     // HTTP 응답 객체 생성하는 중복 로직
     private ResponseEntity<ProblemDetail> createErrorResponse(
             HttpStatus status,
