@@ -82,21 +82,4 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
             @Param("memberId") Long memberId,
             Pageable pageable
     );
-
-    // 신청 상태 변경을 위해 Study 조회
-    // 비관적 락 적용
-    //  -> 다른 트랜잭션과 충돌할 가능성이 있다고 가정하고 데이터를 읽을 때부터 잠금 사용
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query(
-            """
-            SELECT s
-            FROM Study s
-            WHERE s.id = :studyId
-             AND s.deletedAt IS NULL
-            """
-    )
-    Optional<Study> findActiveByIdForUpdate(
-            @Param("studyId") Long studyId
-    );
-
 }
