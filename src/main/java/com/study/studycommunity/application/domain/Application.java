@@ -145,6 +145,18 @@ public class Application {
         this.status = ApplicationStatus.CANCELLED;
     }
 
+    // 참가 재신청
+    public void reapply(){
+
+        if(this.status != ApplicationStatus.CANCELLED){
+            throw new InvalidApplicationStatusException(
+                    "취소된 참가 신청만 재신청할 수 있습니다."
+            );
+        }
+
+        this.status = ApplicationStatus.PENDING;
+    }
+
     private static void validate(
             Member member,
             Study study,

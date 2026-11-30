@@ -53,7 +53,7 @@ public class ApplicationDecisionService {
 
         // 모집 상태 확인
         if(study.getStatus() != StudyStatus.OPEN){
-            throw new StudyNotOpenException();
+            throw new StudyNotOpenException("모집 중인 스터디에만 참가 신청할 수 있습니다.");
         }
 
         // 현재 승인된 인원 조회
