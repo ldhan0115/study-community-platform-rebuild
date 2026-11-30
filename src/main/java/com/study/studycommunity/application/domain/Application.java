@@ -131,6 +131,20 @@ public class Application {
         this.status = nextStatus;
     }
 
+    // 신청 취소
+    public void cancel(){
+
+        if(this.status != ApplicationStatus.PENDING
+                && this.status != ApplicationStatus.APPROVED){
+
+            throw new InvalidApplicationStatusException(
+                    "대기 중이거나 승인된 참가 신청만 취소할 수 있습니다."
+            );
+        }
+
+        this.status = ApplicationStatus.CANCELLED;
+    }
+
     private static void validate(
             Member member,
             Study study,

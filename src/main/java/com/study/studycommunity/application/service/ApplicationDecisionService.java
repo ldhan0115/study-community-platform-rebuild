@@ -113,7 +113,7 @@ public class ApplicationDecisionService {
                 .orElseThrow(ApplicationNotFoundException::new);
 
         // 해당 스터디의 행 잠금 획득
-        Study study = applicationRepository.findActiveByIdForUpdate(
+        Study study = studyRepository.findActiveByIdForUpdate(
                 application.getStudy().getId())
                 .orElseThrow(StudyNotFoundException::new);
 
