@@ -64,7 +64,7 @@ public class ApplicationService {
 
         // 모집 마감인 경우 신청 차단
         if(study.getStatus() != StudyStatus.OPEN){
-            throw new StudyNotOpenException();
+            throw new StudyNotOpenException("모집 중인 스터디에만 참가 신청할 수 있습니다.");
         }
 
         // 중복 신청 사전 검사
