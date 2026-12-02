@@ -281,6 +281,20 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // 권한 없는 신청 이력 조회 시 처리
+    @ExceptionHandler(ApplicationHistoryAccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleApplicationHistoryAccessDenied(
+            ApplicationHistoryAccessDeniedException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.FORBIDDEN,
+                "APPLICATION_HISTORY_ACCESS_DENIED",
+                exception.getMessage(),
+                null
+        );
+    }
+
     // HTTP 응답 객체 생성하는 중복 로직
     private ResponseEntity<ProblemDetail> createErrorResponse(
             HttpStatus status,
