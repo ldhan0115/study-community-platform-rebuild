@@ -120,6 +120,12 @@ public class ApplicationCancellationConcurrencyTest {
         transactionTemplate.executeWithoutResult(status -> {
 
             jdbcTemplate.update(
+                    "DELETE FROM application_status_history WHERE application_id IN (?, ?)",
+                    fixture.firstApplicationId(),
+                    fixture.secondApplicationId()
+            );
+
+            jdbcTemplate.update(
                     "DELETE FROM application WHERE study_id = ?",
                     fixture.studyId()
             );

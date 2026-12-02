@@ -4,12 +4,12 @@ import com.study.studycommunity.application.domain.Application;
 import com.study.studycommunity.application.domain.ApplicationStatus;
 import com.study.studycommunity.application.exception.InvalidApplicationStatusException;
 import com.study.studycommunity.application.repository.ApplicationRepository;
+import com.study.studycommunity.application.repository.ApplicationStatusHistoryRepository;
 import com.study.studycommunity.member.domain.Member;
 import com.study.studycommunity.member.repository.MemberRepository;
 import com.study.studycommunity.study.domain.Study;
 import com.study.studycommunity.study.domain.StudyMethod;
 import com.study.studycommunity.study.repository.StudyRepository;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +43,9 @@ public class ApplicationReapplicationConcurrencyTest {
 
     @Autowired
     private ApplicationRepository applicationRepository;
+
+    @Autowired
+    private ApplicationStatusHistoryRepository historyRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -106,6 +109,11 @@ public class ApplicationReapplicationConcurrencyTest {
 
         // 이번 테스트에서 생성한 데이터만 삭제
         transactionTemplate.executeWithoutResult(status -> {
+
+            jdbcTemplate.update(
+                    "DELETE FROM application_status_history WHERE application_id = ?",
+                    fixture.applicationId()
+            );
 
             jdbcTemplate.update(
                     "DELETE FROM application WHERE application_id = ?",
@@ -202,6 +210,12 @@ public class ApplicationReapplicationConcurrencyTest {
                     fixture.studyId(),
                     fixture.applicantId()
             );
+
+            long historyCount = historyRepository.countByApplicationId(
+                    fixture.applicationId()
+            );
+            
+            assertThat(historyCount).isEqualTo(1L);
 
             assertThat(rowCount).isEqualTo(1);
 

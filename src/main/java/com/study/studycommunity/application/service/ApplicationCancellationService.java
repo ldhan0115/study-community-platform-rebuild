@@ -1,6 +1,8 @@
 package com.study.studycommunity.application.service;
 
 import com.study.studycommunity.application.domain.Application;
+import com.study.studycommunity.application.domain.ApplicationAction;
+import com.study.studycommunity.application.domain.ApplicationStatus;
 import com.study.studycommunity.application.dto.ApplicationDecisionResponse;
 import com.study.studycommunity.application.exception.ApplicationAccessDeniedException;
 import com.study.studycommunity.application.exception.ApplicationNotFoundException;
@@ -24,6 +26,7 @@ public class ApplicationCancellationService {
     private final ApplicationRepository applicationRepository;
     private final MemberRepository memberRepository;
     private final StudyRepository studyRepository;
+    private final ApplicationStatusHistoryRecorder historyRecorder;
     private final EntityManager entityManager;
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -58,8 +61,17 @@ public class ApplicationCancellationService {
         // 락 획득 후 최신 Application 상태 재조회
         entityManager.refresh(application);
 
+        ApplicationStatus before = application.getStatus();
+
         // 취소 가능 상태 검증 및 취소
         application.cancel();
+
+        historyRecorder.record(
+                application,
+                before,
+                ApplicationAction.CANCEL,
+                member.getId()
+        );
 
         // 변경 상태 DB 반영
         applicationRepository.flush();

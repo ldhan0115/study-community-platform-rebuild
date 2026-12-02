@@ -1,6 +1,7 @@
 package com.study.studycommunity.application.service;
 
 import com.study.studycommunity.application.domain.Application;
+import com.study.studycommunity.application.domain.ApplicationAction;
 import com.study.studycommunity.application.domain.ApplicationStatus;
 import com.study.studycommunity.application.dto.ApplicationDecisionResponse;
 import com.study.studycommunity.application.exception.ApplicationNotFoundException;
@@ -30,6 +31,7 @@ public class ApplicationDecisionService {
     private final ApplicationRepository applicationRepository;
     private final StudyRepository studyRepository;
     private final MemberRepository memberRepository;
+    private final ApplicationStatusHistoryRecorder historyRecorder;
     private final EntityManager entityManager;
 
     // 신청 승인
@@ -46,6 +48,10 @@ public class ApplicationDecisionService {
         );
 
         Application application = target.application();
+
+        // 변경 전 상태 저장
+        ApplicationStatus before = application.getStatus();
+
         Study study = target.study();
 
         // PENDING 상태 검증
@@ -70,6 +76,14 @@ public class ApplicationDecisionService {
         // 신청 승인
         application.approve();
 
+        // 승인 이력 기록
+        historyRecorder.record(
+                application,
+                before,
+                ApplicationAction.APPROVE,
+                target.actorMemberId()
+        );
+
         // SQL 반영 및 변경 시각 갱신
         applicationRepository.flush();
 
@@ -91,10 +105,19 @@ public class ApplicationDecisionService {
 
         Application application = target.application();
 
+        ApplicationStatus before = application.getStatus();
+
         validatePending(application);
 
         // 신청 거절
         application.reject();
+
+        historyRecorder.record(
+                application,
+                before,
+                ApplicationAction.REJECT,
+                target.actorMemberId()
+        );
 
         applicationRepository.flush();
 
@@ -134,7 +157,7 @@ public class ApplicationDecisionService {
         // Study 락 획득 후 신청 상태를 다시 조회
         entityManager.refresh(application);
 
-        return new DecisionTarget(study, application);
+        return new DecisionTarget(study, application, member.getId());
     }
 
     private void validatePending(Application application){
@@ -148,7 +171,8 @@ public class ApplicationDecisionService {
 
     private record DecisionTarget(
             Study study,
-            Application application
+            Application application,
+            Long actorMemberId
     ){
     }
 }
