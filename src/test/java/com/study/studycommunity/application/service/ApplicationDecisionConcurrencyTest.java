@@ -5,6 +5,7 @@ import com.study.studycommunity.application.domain.Application;
 import com.study.studycommunity.application.domain.ApplicationStatus;
 import com.study.studycommunity.application.exception.StudyCapacityExceededException;
 import com.study.studycommunity.application.repository.ApplicationRepository;
+import com.study.studycommunity.application.repository.ApplicationStatusHistoryRepository;
 import com.study.studycommunity.member.domain.Member;
 import com.study.studycommunity.member.repository.MemberRepository;
 import com.study.studycommunity.study.domain.Study;
@@ -43,6 +44,9 @@ public class ApplicationDecisionConcurrencyTest {
 
     @Autowired
     private ApplicationRepository applicationRepository;
+
+    @Autowired
+    private ApplicationStatusHistoryRepository historyRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -116,6 +120,12 @@ public class ApplicationDecisionConcurrencyTest {
 
         // 반환 값이 필요 없는 작업
         transactionTemplate.executeWithoutResult(status -> {
+
+            jdbcTemplate.update(
+                    "DELETE FROM application_status_history WHERE application_id IN (?, ?)",
+                    fixture.firstApplicationId(),
+                    fixture.secondApplicationId()
+            );
 
             jdbcTemplate.update(
                     "DELETE FROM application WHERE study_id = ?",
@@ -197,8 +207,19 @@ public class ApplicationDecisionConcurrencyTest {
                     ApplicationStatus.APPROVED
             );
 
-            assertThat(approvedCount).isEqualTo(1L);
+            // 동시
+            long firstHistoryCount = historyRepository.countByApplicationId(
+                    fixture.firstApplicationId()
+            );
 
+            long secondHistoryCount = historyRepository.countByApplicationId(
+                    fixture.secondApplicationId()
+            );
+
+            // 동시 요청 시 하나만 이력 저장
+            assertThat(firstHistoryCount + secondHistoryCount).isEqualTo(1L);
+
+            assertThat(approvedCount).isEqualTo(1L);
         }finally {
 
             start.countDown();
