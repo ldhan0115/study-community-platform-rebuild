@@ -8,6 +8,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -40,7 +41,8 @@ public class SecurityConfig {
                                 "/api/health",
                                 "/api/auth/csrf",
                                 "/api/studies/{studyId}",
-                                "/api/studies"
+                                "/api/studies",
+                                "/api/studies/*/comments"
                         ).permitAll()
 
                         // 회원가입은 비로그인 사용자도 가능
