@@ -1,6 +1,8 @@
 package com.study.studycommunity.global.exception;
 
 import com.study.studycommunity.application.exception.*;
+import com.study.studycommunity.comment.exception.CommentAccessDeniedException;
+import com.study.studycommunity.comment.exception.CommentNotFoundException;
 import com.study.studycommunity.member.exception.DuplicateMemberException;
 import com.study.studycommunity.member.exception.InvalidMemberPasswordException;
 import com.study.studycommunity.member.exception.MemberAccessDeniedException;
@@ -290,6 +292,34 @@ public class GlobalExceptionHandler {
         return createErrorResponse(
                 HttpStatus.FORBIDDEN,
                 "APPLICATION_HISTORY_ACCESS_DENIED",
+                exception.getMessage(),
+                null
+        );
+    }
+
+    // 존재하지 않는 댓글 조회 시 처리
+    @ExceptionHandler(CommentNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleCommentNotFound(
+            CommentNotFoundException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "COMMENT_NOT_FOUND",
+                exception.getMessage(),
+                null
+        );
+    }
+
+    // 권한 없는 댓글에 접근 시 처리
+    @ExceptionHandler(CommentAccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleCommentAccessDenied(
+            CommentAccessDeniedException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.FORBIDDEN,
+                "COMMENT_ACCESS_DENIED",
                 exception.getMessage(),
                 null
         );
