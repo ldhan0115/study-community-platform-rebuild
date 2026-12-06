@@ -3,6 +3,7 @@ package com.study.studycommunity.global.exception;
 import com.study.studycommunity.application.exception.*;
 import com.study.studycommunity.comment.exception.CommentAccessDeniedException;
 import com.study.studycommunity.comment.exception.CommentNotFoundException;
+import com.study.studycommunity.comment.exception.CommentVersionConflictException;
 import com.study.studycommunity.member.exception.DuplicateMemberException;
 import com.study.studycommunity.member.exception.InvalidMemberPasswordException;
 import com.study.studycommunity.member.exception.MemberAccessDeniedException;
@@ -10,6 +11,8 @@ import com.study.studycommunity.study.exception.InvalidStudyException;
 import com.study.studycommunity.study.exception.InvalidStudySearchException;
 import com.study.studycommunity.study.exception.StudyAccessDeniedException;
 import com.study.studycommunity.study.exception.StudyNotFoundException;
+import jakarta.persistence.OptimisticLockException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -321,6 +324,37 @@ public class GlobalExceptionHandler {
                 HttpStatus.FORBIDDEN,
                 "COMMENT_ACCESS_DENIED",
                 exception.getMessage(),
+                null
+        );
+    }
+
+    // 댓글 수정/삭제 시 충돌 처리 -> Service에서 감지
+    @ExceptionHandler(CommentVersionConflictException.class)
+    public ResponseEntity<ProblemDetail> handleCommentVersionConflict(
+            CommentVersionConflictException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                "COMMENT_VERSION_CONFLICT",
+                exception.getMessage(),
+                null
+        );
+    }
+
+    // Hibernate가 감지한 댓글 충돌 처리
+    @ExceptionHandler({
+            OptimisticLockingFailureException.class,
+            OptimisticLockException.class
+    })
+    public ResponseEntity<ProblemDetail> handleOptimisticLockConflict(
+            Exception exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                "OPTIMISTIC_LOCK_CONFLICT",
+                "다른 요청이 데이터를 먼저 변경했습니다. 최신 상태를 조회해주세요.",
                 null
         );
     }

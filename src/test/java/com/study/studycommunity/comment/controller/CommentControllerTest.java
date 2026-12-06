@@ -276,7 +276,8 @@ class CommentControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
-                                            "content": "수정된 댓글"
+                                            "content": "수정된 댓글",
+                                            "expectedVersion": 0
                                         }
                                         """)
                 )
@@ -317,7 +318,8 @@ class CommentControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
-                                            "content": "무단 수정"
+                                            "content": "무단 수정",
+                                            "expectedVersion": 0
                                         }
                                         """)
                 )
@@ -352,6 +354,7 @@ class CommentControllerTest {
                                 study.getId(),
                                 comment.getId()
                         )
+                                .param("expectedVersion", "0")
                                 .session(session)
                                 .with(csrf())
                 )
@@ -394,6 +397,7 @@ class CommentControllerTest {
                                 study.getId(),
                                 comment.getId()
                         )
+                                .param("expectedVersion", "0")
                                 .session(session)
                                 .with(csrf())
                 )
@@ -424,6 +428,7 @@ class CommentControllerTest {
                                 study.getId(),
                                 comment.getId()
                         )
+                                .param("expectedVersion", "0")
                                 .session(session)
                                 .with(csrf())
                 )
@@ -435,6 +440,7 @@ class CommentControllerTest {
                                 study.getId(),
                                 comment.getId()
                         )
+                                .param("expectedVersion", "0")
                                 .session(session)
                                 .with(csrf())
                 )
@@ -473,7 +479,8 @@ class CommentControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                         {
-                                            "content": "잘못된 접근"
+                                            "content": "잘못된 접근",
+                                            "expectedVersion": 0
                                         }
                                         """)
                 )

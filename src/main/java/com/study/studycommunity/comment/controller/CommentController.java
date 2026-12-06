@@ -79,13 +79,15 @@ public class CommentController {
     public ResponseEntity<Void> delete(
             @PathVariable("studyId") Long studyId,
             @PathVariable("commentId") Long commentId,
+            @RequestParam("expectedVersion") long expectedVersion,
             Authentication authentication
     ){
 
         commentService.delete(
                 authentication.getName(),
                 studyId,
-                commentId
+                commentId,
+                expectedVersion
         );
 
         return ResponseEntity.noContent().build();

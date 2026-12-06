@@ -13,7 +13,8 @@ public record CommentResponse(
         String authorNickname,
         String content,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+        long version
 ) {
 
     public static CommentResponse from(Comment comment){
@@ -25,7 +26,8 @@ public record CommentResponse(
                 comment.getMember().getNickname(),
                 comment.getContent(),
                 comment.getCreatedAt(),
-                comment.getUpdatedAt()
+                comment.getUpdatedAt(),
+                comment.getVersion()
         );
     }
 }

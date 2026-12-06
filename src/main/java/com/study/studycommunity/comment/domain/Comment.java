@@ -44,6 +44,10 @@ public class Comment {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
+
     private Comment(
             Study study,
             Member member,

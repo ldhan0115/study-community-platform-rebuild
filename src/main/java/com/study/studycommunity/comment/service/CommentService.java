@@ -7,6 +7,7 @@ import com.study.studycommunity.comment.dto.CommentResponse;
 import com.study.studycommunity.comment.dto.CommentUpdateRequest;
 import com.study.studycommunity.comment.exception.CommentAccessDeniedException;
 import com.study.studycommunity.comment.exception.CommentNotFoundException;
+import com.study.studycommunity.comment.exception.CommentVersionConflictException;
 import com.study.studycommunity.comment.repository.CommentRepository;
 import com.study.studycommunity.member.domain.Member;
 import com.study.studycommunity.member.repository.MemberRepository;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -100,7 +102,7 @@ public class CommentService {
     }
 
     // 댓글 수정
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public CommentResponse update(
             String loginId,
             Long studyId,
@@ -119,6 +121,12 @@ public class CommentService {
         // 댓글 작성자 검증
         validateAuthor(comment, member);
 
+        // 버전 확인
+        validateVersion(
+                comment,
+                request.expectedVersion()
+        );
+
         // 댓글 수정
         comment.update(request.content());
 
@@ -129,11 +137,12 @@ public class CommentService {
     }
 
     // 댓글 삭제
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void delete(
             String loginId,
             Long studyId,
-            Long commentId
+            Long commentId,
+            long expectedVersion
     ){
 
         findActiveStudy(studyId);
@@ -141,6 +150,11 @@ public class CommentService {
         Comment comment = findActiveComment(commentId, studyId);
 
         validateAuthor(comment, member);
+
+        validateVersion(
+                comment,
+                expectedVersion
+        );
 
         // 댓글 논리 삭제
         comment.delete();
@@ -189,6 +203,23 @@ public class CommentService {
 
         if(!comment.getMember().getId().equals(member.getId())){
             throw new CommentAccessDeniedException();
+        }
+    }
+
+    private void validateVersion(
+            Comment comment,
+            long expectedVersion
+    ){
+
+        if(expectedVersion < 0){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "댓글 버전은 0 이상이어야 합니다."
+            );
+        }
+
+        if(comment.getVersion() != expectedVersion){
+            throw new CommentVersionConflictException();
         }
     }
 
