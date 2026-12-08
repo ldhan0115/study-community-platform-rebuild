@@ -1,9 +1,7 @@
 package com.study.studycommunity.global.exception;
 
 import com.study.studycommunity.application.exception.*;
-import com.study.studycommunity.comment.exception.CommentAccessDeniedException;
-import com.study.studycommunity.comment.exception.CommentNotFoundException;
-import com.study.studycommunity.comment.exception.CommentVersionConflictException;
+import com.study.studycommunity.comment.exception.*;
 import com.study.studycommunity.member.exception.DuplicateMemberException;
 import com.study.studycommunity.member.exception.InvalidMemberPasswordException;
 import com.study.studycommunity.member.exception.MemberAccessDeniedException;
@@ -355,6 +353,34 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT,
                 "OPTIMISTIC_LOCK_CONFLICT",
                 "다른 요청이 데이터를 먼저 변경했습니다. 최신 상태를 조회해주세요.",
+                null
+        );
+    }
+
+    // 일반 회원이 관리자 권한이 데이터 접근 시 처리
+    @ExceptionHandler(AdminAccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleAdminAccessDenied(
+            AdminAccessDeniedException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.FORBIDDEN,
+                "ADMIN_ACCESS_DENIED",
+                exception.getMessage(),
+                null
+        );
+    }
+
+    // 댓글 블라인드 상태 충돌 시 처리
+    @ExceptionHandler(CommentModerationConflictException.class)
+    public ResponseEntity<ProblemDetail> handleModerationConflict(
+            CommentModerationConflictException exception
+    ){
+
+        return createErrorResponse(
+                HttpStatus.CONFLICT,
+                "COMMENT_MODERATION_CONFLICT",
+                exception.getMessage(),
                 null
         );
     }

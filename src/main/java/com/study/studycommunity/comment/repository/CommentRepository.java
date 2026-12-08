@@ -26,16 +26,39 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
                     FROM Comment c
                     WHERE c.study.id = :studyId
                     AND c.deletedAt IS NULL
+                    AND c.hiddenAt IS NULL
                     """,
             countQuery = """
                     SELECT COUNT(c)
                     FROM Comment c
                     WHERE c.study.id = :studyId
                     AND c.deletedAt IS NULL
+                    AND c.hiddenAt IS NULL
                     """
     )
     Page<Comment> findPageByStudyId(
             @Param("studyId") Long studyId,
             Pageable pageable
     );
+
+    // 블라인드 대상 댓글 조회
+    Optional<Comment> findByIdAndDeletedAtIsNull(Long commentId);
+
+    // 블라인드 댓글 목록 조회
+    @EntityGraph(attributePaths = "member")
+    @Query(
+            value = """
+                    SELECT c
+                    FROM Comment c
+                    WHERE c.hiddenAt IS NOT NULL
+                    AND c.deletedAt IS NULL
+                    """,
+            countQuery = """
+                    SELECT COUNT(c)
+                    FROM Comment c
+                    WHERE c.hiddenAt IS NOT NULL
+                    AND c.deletedAt IS NULL
+                    """
+    )
+    Page<Comment> findHiddenComments(Pageable pageable);
 }
