@@ -45,6 +45,10 @@ public class SecurityConfig {
                                 "/api/studies/*/comments"
                         ).permitAll()
 
+                        // ADMIN 권한만 접근 가능
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("ADMIN")
+
                         // 회원가입은 비로그인 사용자도 가능
                         .requestMatchers(
                                 HttpMethod.POST,

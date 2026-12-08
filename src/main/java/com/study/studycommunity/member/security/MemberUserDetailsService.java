@@ -1,6 +1,7 @@
 package com.study.studycommunity.member.security;
 
 import com.study.studycommunity.member.domain.Member;
+import com.study.studycommunity.member.domain.MemberRole;
 import com.study.studycommunity.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;
@@ -27,10 +28,17 @@ public class MemberUserDetailsService implements UserDetailsService {
                 .orElseThrow(() ->
                         new UsernameNotFoundException("존재하지 않는 회원입니다."));
 
+        User.UserBuilder builder = User.withUsername(member.getLoginId())
+                .password(member.getPasswordHash());
+
+        // DB의 회원 역할에 따라 Spring Security 권한 설정
+        if(member.getRole() == MemberRole.ADMIN){
+            builder.roles("USER", "ADMIN");
+        }else{
+            builder.roles("USER");
+        }
+
         // Member 엔티티를 Spring Security의 UserDetails로 변환
-        return User.withUsername(member.getLoginId())
-                .password(member.getPasswordHash())
-                .roles("USER")
-                .build();
+        return builder.build();
     }
 }

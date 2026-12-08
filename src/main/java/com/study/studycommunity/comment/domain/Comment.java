@@ -1,5 +1,6 @@
 package com.study.studycommunity.comment.domain;
 
+import com.study.studycommunity.comment.exception.CommentModerationConflictException;
 import com.study.studycommunity.member.domain.Member;
 import com.study.studycommunity.study.domain.Study;
 import jakarta.persistence.*;
@@ -44,6 +45,15 @@ public class Comment {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
+    @Column(name = "hidden_at")
+    private LocalDateTime hiddenAt;
+
+    @Column(name = "hidden_by_member_id")
+    private Long hiddenByMemberId;
+
+    @Column(name = "hidden_reason", length = 255)
+    private String hiddenReason;
+
     @Version
     @Column(name = "version", nullable = false)
     private long version;
@@ -86,6 +96,13 @@ public class Comment {
             );
         }
 
+        if(hiddenAt != null){
+            throw new CommentModerationConflictException(
+                    "블라인드된 댓글은 수정할 수 없습니다."
+            );
+        }
+
+
         validateContent(content);
         this.content = content;
     }
@@ -100,6 +117,64 @@ public class Comment {
         }
 
         this.deletedAt = LocalDateTime.now();
+    }
+
+    // 댓글 블라인드 처리
+    public void hide(
+            Long adminMemberId,
+            String reason
+    ) {
+
+        if (deletedAt != null) {
+            throw new CommentModerationConflictException(
+                    "삭제된 댓글은 블라인드 처리할 수 없습니다."
+            );
+        }
+
+        if (hiddenAt != null) {
+            throw new CommentModerationConflictException(
+                    "이미 블라인드 처리된 댓글입니다."
+            );
+        }
+
+        if (adminMemberId == null) {
+            throw new IllegalArgumentException(
+                    "관리자 ID는 필수입니다."
+            );
+        }
+
+        if (reason == null
+                || reason.isBlank()
+                || reason.length() > 255) {
+
+            throw new IllegalArgumentException(
+                    "블라인드 사유는 1~255자로 입력해야 합니다."
+            );
+        }
+
+            this.hiddenAt = LocalDateTime.now();
+            this.hiddenByMemberId = adminMemberId;
+            this.hiddenReason = reason.trim();
+        }
+
+    // 댓글 블라인드 해제
+    public void unhide(){
+
+        if(deletedAt != null){
+             throw new CommentModerationConflictException(
+                     "삭제된 댓글은 블라인드를 해제할 수 없습니다."
+             );
+        }
+
+        if(hiddenAt == null){
+            throw new CommentModerationConflictException(
+                    "블라인드 처리되지 않은 댓글입니다."
+            );
+        }
+
+        this.hiddenAt = null;
+        this.hiddenByMemberId = null;
+        this.hiddenReason = null;
     }
 
     // 댓글 내용 검증
